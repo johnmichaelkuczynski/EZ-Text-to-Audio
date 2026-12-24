@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Read Aloud"
+description = "A password-protected one-page text-to-speech app that runs the open-source Kokoro voice model on the server. Users type, paste, drop or upload text, pick a voice and speed, and get an MP3."
+version = "1.0.0"
+id = "artifacts/read-aloud"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20989
+
+[services.development]
+run = "pnpm --filter @workspace/read-aloud run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/read-aloud", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/read-aloud/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20989"
+BASE_PATH = "/"

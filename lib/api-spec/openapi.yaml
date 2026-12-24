@@ -24,8 +24,147 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /auth/session:
+    get:
+      operationId: getSession
+      tags: [app]
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
+  /auth/login:
+    post:
+      operationId: login
+      tags: [app]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/LoginInput" } } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [app]
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/Session" } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
+  /voices:
+    get:
+      operationId: listVoices
+      tags: [app]
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Voice" } } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
+  /extract:
+    post:
+      operationId: extractText
+      tags: [app]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/FileUpload" } } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/ExtractedText" } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
+  /jobs:
+    post:
+      operationId: createJob
+      tags: [app]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/JobInput" } } }
+      responses:
+        "201":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
+  /jobs/{jobId}:
+    get:
+      operationId: getJob
+      tags: [app]
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
 components:
   schemas:
+    ApiErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+    Session:
+      type: object
+      required: [authenticated]
+      properties:
+        authenticated: { type: boolean }
+    LoginInput:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string }
+    Voice:
+      type: object
+      required: [id, name, featured, sampleUrl]
+      properties:
+        id: { type: string }
+        name: { type: string, description: "Plain display name, e.g. Heart (American, warm)" }
+        featured: { type: boolean, description: "false voices are hidden behind More voices" }
+        sampleUrl: { type: string, description: "GET returns audio/mpeg, or JSON {error}" }
+    FileUpload:
+      type: object
+      required: [filename, dataBase64]
+      properties:
+        filename: { type: string }
+        dataBase64: { type: string }
+    ExtractedText:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+    JobInput:
+      type: object
+      required: [text, voice, speed]
+      properties:
+        text: { type: string }
+        voice: { type: string }
+        speed: { type: number, minimum: 0.5, maximum: 2 }
+    Job:
+      type: object
+      required: [id, status, completedChunks, totalChunks]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [queued, running, done, error] }
+        completedChunks: { type: integer }
+        totalChunks: { type: integer }
+        error: { type: string }
+        audioUrl: { type: string, description: "Present when done. Append ?download=1 to download" }
     HealthStatus:
       type: object
       properties:

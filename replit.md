@@ -1,6 +1,6 @@
-# [Project name]
+# Read Aloud
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Password-protected one-page text-to-speech app using Kokoro-82M on the server's CPU.
 
 ## Run & Operate
 
@@ -22,11 +22,12 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- UI: `artifacts/read-aloud`; API: `artifacts/api-server`; voice engine: `artifacts/api-server/python/worker.py`; voice list: `artifacts/api-server/src/lib/voices.ts`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Express spawns one long-lived Python worker; samples are served between chunks of long jobs.
+- Jobs and audio are temporary (memory + temp disk), so the app must run as a single instance. No database.
 
 ## Product
 
@@ -34,11 +35,12 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Bright white and light blue only, no dark mode. No external TTS APIs or LLM calls; send text to the model as entered.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- torch is pinned below 2.10: 2.16 broke spaCy's `torch.jit.script` import.
+- Secrets: `APP_PASSWORD`, `SESSION_SECRET`.
 
 ## Pointers
 

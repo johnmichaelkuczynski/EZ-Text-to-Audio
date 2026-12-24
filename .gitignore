@@ -53,3 +53,8 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Python and downloaded voice model
+.pythonlibs/
+.hf-cache/
+__pycache__/
