@@ -55,7 +55,7 @@ export function Wordmark() {
   return (
     <span className="flex items-center gap-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
       <SoundBars count={5} className="h-8 w-9" />
-      Read Aloud
+      EZ Text to Audio
     </span>
   );
 }

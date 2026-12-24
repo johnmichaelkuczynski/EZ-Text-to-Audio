@@ -1,4 +1,4 @@
-# Read Aloud
+# EZ Text to Audio
 
 One-page text-to-speech app using Kokoro-82M on the server's CPU.
 

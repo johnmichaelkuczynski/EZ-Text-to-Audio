@@ -124,7 +124,7 @@ router.get("/jobs/:jobId/audio", (req, res) => {
     return;
   }
   const file = path.join(jobDir, `${job.id}.mp3`);
-  if (req.query["download"]) res.download(file, "read-aloud.mp3");
+  if (req.query["download"]) res.download(file, "ez-text-to-audio.mp3");
   else res.sendFile(file);
 });
 

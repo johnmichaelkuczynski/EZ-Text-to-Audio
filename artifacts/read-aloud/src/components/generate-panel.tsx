@@ -80,9 +80,9 @@ export function GeneratePanel({
 
   useEffect(() => {
     if (!working) return;
-    document.title = percent > 0 ? `${percent}% - Read Aloud` : 'Working - Read Aloud';
+    document.title = percent > 0 ? `${percent}% - EZ Text to Audio` : 'Working - EZ Text to Audio';
     return () => {
-      document.title = 'Read Aloud';
+      document.title = 'EZ Text to Audio';
     };
   }, [working, percent]);
 
