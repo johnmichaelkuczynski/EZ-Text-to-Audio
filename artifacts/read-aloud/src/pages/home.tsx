@@ -48,7 +48,11 @@ export function Home({
   const [voiceId, setVoiceId] = useState(storedVoice);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const sample = useVoiceSample(() => audioRef.current?.pause());
+  const sample = useVoiceSample(
+    () => audioRef.current?.pause(),
+    text,
+    speed,
+  );
 
   const voices = voicesQuery.data;
   const voice =

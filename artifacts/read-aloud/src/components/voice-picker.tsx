@@ -67,6 +67,7 @@ export function VoicePicker({
                         }
                         onSelect={() => onSelect(voice.id)}
                         onSample={() => sample.toggle(voice)}
+                        readsOwnText={sample.readsOwnText}
                       />
                     ))}
                 </div>
@@ -138,6 +139,7 @@ interface VoiceCardProps {
   samplePhase: 'loading' | 'playing' | null;
   onSelect: () => void;
   onSample: () => void;
+  readsOwnText: boolean;
 }
 
 function VoiceCard({
@@ -146,6 +148,7 @@ function VoiceCard({
   samplePhase,
   onSelect,
   onSample,
+  readsOwnText,
 }: VoiceCardProps) {
   // "Heart (American, warm)" reads better on two lines.
   const parts = /^(.+?)\s*\((.+)\)$/.exec(voice.name);
@@ -156,7 +159,9 @@ function VoiceCard({
       ? 'Loading'
       : samplePhase === 'playing'
         ? 'Stop'
-        : 'Play sample';
+        : readsOwnText
+          ? 'Hear my text'
+          : 'Play sample';
 
   return (
     <div

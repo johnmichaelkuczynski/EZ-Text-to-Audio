@@ -48,6 +48,26 @@ router.get("/voices/:voiceId/sample", async (req, res) => {
   res.sendFile(file, { dotfiles: "allow" });
 });
 
+// Reads a short excerpt of the user's own text. Runs ahead of long jobs.
+router.post("/voices/:voiceId/preview", express.json({ limit: "16kb" }), async (req, res) => {
+  const voice = voices.find((v) => v.id === req.params.voiceId);
+  const { text, speed } = req.body ?? {};
+  if (
+    !voice ||
+    typeof text !== "string" ||
+    !text.trim() ||
+    text.length > 1000 ||
+    typeof speed !== "number" ||
+    !(speed >= 0.5 && speed <= 2)
+  ) {
+    res.status(400).json({ error: "That preview request is not valid." });
+    return;
+  }
+  const file = path.join(jobDir, `preview-${randomUUID()}.mp3`);
+  await call({ type: "sample", voice: voice.id, text, speed, path: file });
+  res.sendFile(file, () => void rm(file, { force: true }));
+});
+
 router.post("/extract", bigJson, async (req, res) => {
   const { filename, dataBase64 } = ExtractTextBody.parse(req.body);
   const result = await call({ type: "extract", filename, data: dataBase64 });

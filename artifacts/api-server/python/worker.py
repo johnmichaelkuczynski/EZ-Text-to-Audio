@@ -161,7 +161,7 @@ def read_stdin():
 def run_sample(req):
     try:
         if not os.path.exists(req["path"]):
-            for _ in synthesize([SAMPLE_TEXT], req["voice"], 1.0, req["path"]):
+            for _ in synthesize([req.get("text", SAMPLE_TEXT)], req["voice"], req.get("speed", 1.0), req["path"]):
                 pass
         send({"id": req["id"], "event": "done"})
     except Exception as e:
