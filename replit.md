@@ -1,6 +1,6 @@
 # EZ Text to Audio
 
-One-page text-to-speech app using ElevenLabs (Replit connector).
+One-page text-to-speech app using ElevenLabs (the user's own key, secret `ELEVENLABS_API_KEY`).
 
 ## Run & Operate
 

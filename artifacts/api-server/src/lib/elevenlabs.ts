@@ -1,7 +1,4 @@
-import { ReplitConnectors } from "@replit/connectors-sdk";
-
 const MODEL = "eleven_multilingual_v2";
-const connectors = new ReplitConnectors();
 
 export type Voice = {
   id: string;
@@ -26,9 +23,11 @@ const FEATURED = ["Sarah", "Bella", "Alice", "Matilda", "George", "Brian", "Roge
 const OWN = new Set(["generated", "cloned"]);
 
 async function request(route: string, init?: { method: string; body: string }) {
-  const response = await connectors.proxy("elevenlabs", route, {
+  const key = process.env["ELEVENLABS_API_KEY"];
+  if (!key) throw new Error("The ElevenLabs API key is missing.");
+  const response = await fetch(`https://api.elevenlabs.io${route}`, {
     method: init?.method ?? "GET",
-    headers: init ? { "content-type": "application/json" } : {},
+    headers: { "xi-api-key": key, ...(init && { "content-type": "application/json" }) },
     body: init?.body,
   });
   if (!response.ok) {
