@@ -76,8 +76,34 @@ paths:
         default:
           description: Error
           content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
+  /visits:
+    get:
+      operationId: getVisitCount
+      tags: [app]
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/VisitCount" } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
+    post:
+      operationId: recordVisit
+      tags: [app]
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { $ref: "#/components/schemas/VisitCount" } } }
+        default:
+          description: Error
+          content: { application/json: { schema: { $ref: "#/components/schemas/ApiErrorBody" } } }
 components:
   schemas:
+    VisitCount:
+      type: object
+      required: [count]
+      properties:
+        count: { type: integer }
     ApiErrorBody:
       type: object
       required: [error]

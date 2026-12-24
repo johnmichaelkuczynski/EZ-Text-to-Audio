@@ -72,3 +72,13 @@ export const GetJobResponse = zod.object({
 })
 
 
+export const GetVisitCountResponse = zod.object({
+  "count": zod.int()
+})
+
+
+export const RecordVisitResponse = zod.object({
+  "count": zod.int()
+})
+
+

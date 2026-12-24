@@ -25,6 +25,7 @@ Designed for **writers, students, researchers, and anyone who would rather liste
 - **Adjustable Speed** — Narrate anywhere from 0.5x to 2x.
 - **Long-Form Narration** — Long text is split at sentence boundaries, generated piece by piece with a progress display, and joined into one MP3.
 - **Play and Download** — Listen in the built-in player or download the MP3.
+- **Visitor Counter** — A public count at the bottom of the page, counting each browser once a day.
 - **Remembers Your Voice** — The last voice you chose is selected the next time you visit.
 
 ---

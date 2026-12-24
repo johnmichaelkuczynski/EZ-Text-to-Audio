@@ -11,6 +11,7 @@ import {
 import { GeneratePanel, type CurrentJob } from '@/components/generate-panel';
 import { Wordmark } from '@/components/sound-bars';
 import { TextBox } from '@/components/text-box';
+import { VisitorCounter } from '@/components/visitor-counter';
 import { VoicePicker } from '@/components/voice-picker';
 import { useVoiceSample } from '@/hooks/use-voice-sample';
 
@@ -100,6 +101,7 @@ export function Home({
           onPlay={sample.stop}
         />
       </main>
+      <VisitorCounter />
     </div>
   );
 }

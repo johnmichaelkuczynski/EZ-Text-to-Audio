@@ -27,7 +27,7 @@ One-page text-to-speech app using Kokoro-82M on the server's CPU.
 ## Architecture decisions
 
 - Express spawns one long-lived Python worker; samples are served between chunks of long jobs.
-- Jobs and audio are temporary (memory + temp disk), so the app must run as a single instance. No database.
+- Jobs and audio are temporary (memory + temp disk), so the app must run as a single instance. The only database use is the public visitor counter.
 
 ## Product
 

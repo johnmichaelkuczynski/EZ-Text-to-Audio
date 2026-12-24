@@ -13,5 +13,6 @@ export * from './healthStatus';
 export * from './job';
 export * from './jobInput';
 export * from './jobStatus';
+export * from './visitCount';
 export * from './voice';
 export * from './voiceGender';
