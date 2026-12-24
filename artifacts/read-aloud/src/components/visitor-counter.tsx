@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getVisitCount, recordVisit } from '@workspace/api-client-react';
-import { errorMessage } from '@/lib/errors';
+import { errorMessage, errorStatus } from '@/lib/errors';
 
 const KEY = 'read-aloud:visit-counted';
 
@@ -29,11 +29,32 @@ export function VisitorCounter() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    pending ??= loadCount();
-    pending.then(
-      ({ count }) => setMessage(`Visitors: ${count.toLocaleString()}`),
-      (error) => setMessage(`Visitor count failed: ${errorMessage(error)}`),
-    );
+    let timer: number | undefined;
+    let gone = false;
+    const attempt = () => {
+      pending ??= loadCount();
+      pending.then(
+        ({ count }) => {
+          if (!gone) setMessage(`Visitors: ${count.toLocaleString()}`);
+        },
+        (error) => {
+          // Don't keep a failed result: try again shortly.
+          pending = null;
+          if (gone) return;
+          setMessage(
+            errorStatus(error) === 404
+              ? 'Visitor count unavailable (error 404). Trying again.'
+              : `Visitor count failed: ${errorMessage(error)}`,
+          );
+          timer = window.setTimeout(attempt, 10_000);
+        },
+      );
+    };
+    attempt();
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return (
