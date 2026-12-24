@@ -49,10 +49,12 @@ export function VoicePicker({
       {voices && voices.length > 0 ? (
         <>
           <div className="space-y-6">
-            {(['female', 'male'] as const).map((gender) => (
+            {(['female', 'male', 'neutral'] as const)
+              .filter((gender) => shown.some((v) => v.gender === gender))
+              .map((gender) => (
               <div key={gender} role="group" aria-labelledby={`voices-${gender}`}>
                 <h3 id={`voices-${gender}`} className="mb-3 text-xl font-bold">
-                  {gender === 'female' ? 'Female' : 'Male'}
+                  {{ female: 'Female', male: 'Male', neutral: 'Neutral' }[gender]}
                 </h3>
                 <div className={GRID}>
                   {shown

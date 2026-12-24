@@ -106,15 +106,13 @@ export function useVoiceSample(
 
       /** One piece of the user's text, or the stock sample if there is none. */
       const load = async (piece: string | undefined) => {
-        // The stock sample is always made at normal speed.
-        const speed = piece === undefined ? 1 : callbacks.current.speed;
         const response =
           piece === undefined
             ? await fetch(voice.sampleUrl, { signal })
             : await fetch(voice.sampleUrl.replace(/sample$/, 'preview'), {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ text: piece, speed }),
+                body: JSON.stringify({ text: piece }),
                 signal,
               });
         const isJson = response.headers
@@ -123,7 +121,8 @@ export function useVoiceSample(
         if (!response.ok || isJson) {
           throw new Error(await responseError(response));
         }
-        return { blob: await response.blob(), madeAt: speed };
+        // Always made at normal speed; playbackRate applies the slider.
+        return { blob: await response.blob(), madeAt: 1 };
       };
 
       const playToEnd = ({ blob, madeAt }: { blob: Blob; madeAt: number }) =>

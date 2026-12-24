@@ -115,7 +115,7 @@ components:
       properties:
         id: { type: string }
         name: { type: string, description: "Plain display name, e.g. Heart (American, warm)" }
-        gender: { type: string, enum: [female, male] }
+        gender: { type: string, enum: [female, male, neutral] }
         featured: { type: boolean, description: "false voices are hidden behind More voices" }
         sampleUrl: { type: string, description: "GET returns audio/mpeg, or JSON {error}" }
     FileUpload:

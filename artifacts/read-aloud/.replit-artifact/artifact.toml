@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "EZ Text to Audio"
-description = "A one-page text-to-speech interface. Users type, paste, drop or upload text and pick a voice and speed. No voice engine is connected yet."
+description = "A one-page text-to-speech interface. Users type, paste, drop or upload text and pick a voice and speed. Speech is made with ElevenLabs voices."
 version = "1.0.0"
 id = "artifacts/read-aloud"
 router = "path"

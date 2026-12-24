@@ -1,6 +1,6 @@
 # EZ Text to Audio
 
-One-page text-to-speech app (speech engine removed; none connected yet).
+One-page text-to-speech app using ElevenLabs (Replit connector).
 
 ## Run & Operate
 
@@ -22,11 +22,12 @@ One-page text-to-speech app (speech engine removed; none connected yet).
 
 ## Where things live
 
-- UI: `artifacts/read-aloud`; API: `artifacts/api-server`; speech stubs: `artifacts/api-server/src/routes/speech.ts`; voice list: `artifacts/api-server/src/lib/voices.ts`
+- UI: `artifacts/read-aloud`; API: `artifacts/api-server`; voices and speech: `artifacts/api-server/src/lib/elevenlabs.ts`; MP3 jobs: `artifacts/api-server/src/lib/jobs.ts`
 
 ## Architecture decisions
 
-- The user removed Kokoro. They require any replacement voice engine to be uncensored.
+- The user removed Kokoro and chose ElevenLabs after being told it has content rules (they had asked for uncensored).
+- ElevenLabs gets text at normal speed; ffmpeg (MP3) and browser playbackRate (Play) apply speed.
 - The only database use is the public visitor counter.
 
 ## Product
@@ -39,7 +40,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 
 ## Gotchas
 
-- Voices are English only, shown in Female and Male groups.
+- Play and Generate spend ElevenLabs credits; the app is public.
 - No sign-in: the user asked for the app to be open to anyone with the link.
 
 ## Pointers

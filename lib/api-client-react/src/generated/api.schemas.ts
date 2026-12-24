@@ -19,6 +19,7 @@ export type VoiceGender = typeof VoiceGender[keyof typeof VoiceGender];
 export const VoiceGender = {
   female: 'female',
   male: 'male',
+  neutral: 'neutral',
 } as const;
 
 export interface Voice {

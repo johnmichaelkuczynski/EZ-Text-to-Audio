@@ -2,15 +2,13 @@
 
 ---
 
-**Your Words, Spoken — Text to Audio**
+**Your Words, Spoken — Text to Audio with ElevenLabs Voices**
 
 ---
 
 ## 🧩 Overview
 
-EZ Text to Audio is a one-page text-to-speech interface.
-
-> **No voice engine is connected yet.** Adding and uploading text works, but Play, Play sample, and Generate show an error until an engine is added.
+EZ Text to Audio is a one-page text-to-speech app powered by **ElevenLabs**. Text you play or generate is sent to ElevenLabs and uses the account's credits.
 
 ---
 
@@ -18,7 +16,10 @@ EZ Text to Audio is a one-page text-to-speech interface.
 
 - **Four Ways to Add Text** — Type, copy and paste, drag and drop a file onto the text box, or use the Upload button.
 - **Document Import** — Open `.txt`, `.docx`, or `.pdf` files. The extracted text appears in the box, where you can edit it before generating.
-- **Voice Picker** — Buttons grouped under Female and Male. The names are placeholders until an engine is chosen.
+- **Voice Picker** — The voices in the connected ElevenLabs account, grouped by gender.
+- **Play Before Generating** — Reads your text aloud in the chosen voice and speed.
+- **MP3 Download** — Long text is split at sentence boundaries and joined into one MP3.
+- **Adjustable Speed** — From 0.5x to 2x.
 - **Visitor Counter** — A public count at the bottom of the page, counting each browser once a day.
 - **Remembers Your Voice** — The last voice you chose is selected the next time you visit.
 
@@ -28,6 +29,7 @@ EZ Text to Audio is a one-page text-to-speech interface.
 
 - **Frontend** — React, Vite, and Tailwind CSS
 - **Server** — Node.js and Express, with Python for reading uploaded files
+- **Voices** — ElevenLabs, through the Replit connection
 
 ---
 

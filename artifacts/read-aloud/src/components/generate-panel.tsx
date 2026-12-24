@@ -217,10 +217,12 @@ export function GeneratePanel({
         <p className="text-lg">
           Play reads your text aloud. Generate makes the MP3. Pick a voice:
         </p>
-        {(['female', 'male'] as const).map((gender) => (
+        {(['female', 'male', 'neutral'] as const)
+          .filter((gender) => voices?.some((v) => v.gender === gender))
+          .map((gender) => (
           <div key={gender} role="group" aria-label={`${gender} voices`} className="flex flex-wrap items-center gap-2">
             <span className="w-20 text-lg font-bold">
-              {gender === 'female' ? 'Female' : 'Male'}
+              {{ female: 'Female', male: 'Male', neutral: 'Neutral' }[gender]}
             </span>
             {voices
               ?.filter((v) => v.gender === gender)
@@ -297,11 +299,7 @@ export function GeneratePanel({
                 >
                   {percent}%
                 </p>
-              ) : (
-                <p className="text-lg">
-                  The first run can take a while because the voice has to load.
-                </p>
-              )}
+              ) : null}
             </div>
           </div>
         ) : null}
