@@ -30,11 +30,10 @@ export function VoicePicker({
   sample,
 }: VoicePickerProps) {
   const [showAll, setShowAll] = useState(false);
-  const featured = voices?.filter((v) => v.featured) ?? [];
   const others = voices?.filter((v) => !v.featured) ?? [];
   // A chosen voice always stays on screen, even with the extra ones hidden.
   const shown = [
-    ...featured,
+    ...(voices?.filter((v) => v.featured) ?? []),
     ...(showAll ? others : others.filter((v) => v.id === selectedId)),
   ];
 
@@ -49,16 +48,29 @@ export function VoicePicker({
 
       {voices && voices.length > 0 ? (
         <>
-          <div className={GRID}>
-            {shown.map((voice) => (
-              <VoiceCard
-                key={voice.id}
-                voice={voice}
-                selected={voice.id === selectedId}
-                samplePhase={sample.activeId === voice.id ? sample.phase : null}
-                onSelect={() => onSelect(voice.id)}
-                onSample={() => sample.toggle(voice)}
-              />
+          <div className="space-y-6">
+            {(['female', 'male'] as const).map((gender) => (
+              <div key={gender} role="group" aria-labelledby={`voices-${gender}`}>
+                <h3 id={`voices-${gender}`} className="mb-3 text-xl font-bold">
+                  {gender === 'female' ? 'Female' : 'Male'}
+                </h3>
+                <div className={GRID}>
+                  {shown
+                    .filter((voice) => voice.gender === gender)
+                    .map((voice) => (
+                      <VoiceCard
+                        key={voice.id}
+                        voice={voice}
+                        selected={voice.id === selectedId}
+                        samplePhase={
+                          sample.activeId === voice.id ? sample.phase : null
+                        }
+                        onSelect={() => onSelect(voice.id)}
+                        onSample={() => sample.toggle(voice)}
+                      />
+                    ))}
+                </div>
+              </div>
             ))}
           </div>
           {others.length > 0 ? (

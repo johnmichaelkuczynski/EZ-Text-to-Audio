@@ -5,11 +5,13 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { VoiceGender } from './voiceGender';
 
 export interface Voice {
   id: string;
   /** Plain display name, e.g. Heart (American, warm) */
   name: string;
+  gender: VoiceGender;
   /** false voices are hidden behind More voices */
   featured: boolean;
   /** GET returns audio/mpeg, or JSON {error} */

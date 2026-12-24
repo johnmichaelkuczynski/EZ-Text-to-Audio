@@ -5,4 +5,5 @@ cd "$(dirname "$0")/../.."
 pnpm --filter @workspace/api-server run build
 uv sync --frozen
 HF_HOME="$PWD/.hf-cache" .pythonlibs/bin/python artifacts/api-server/python/worker.py --prefetch "$PWD/.hf-cache/samples" \
-  af_heart af_bella af_nicole bf_emma af_alloy af_aoede af_jessica af_kore af_nova af_river af_sarah af_sky bf_alice bf_isabella bf_lily
+  af_heart af_bella af_nicole bf_emma af_alloy af_aoede af_jessica af_kore af_nova af_river af_sarah af_sky bf_alice bf_isabella bf_lily \
+  am_michael am_fenrir am_puck bm_george am_adam am_echo am_eric am_liam am_onyx am_santa bm_daniel bm_fable bm_lewis

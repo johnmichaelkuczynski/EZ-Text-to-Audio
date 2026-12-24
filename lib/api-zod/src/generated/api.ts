@@ -20,6 +20,7 @@ export const HealthCheckResponse = zod.object({
 export const ListVoicesResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string().describe('Plain display name, e.g. Heart (American, warm)'),
+  "gender": zod.enum(['female', 'male']),
   "featured": zod.boolean().describe('false voices are hidden behind More voices'),
   "sampleUrl": zod.string().describe('GET returns audio/mpeg, or JSON {error}')
 })

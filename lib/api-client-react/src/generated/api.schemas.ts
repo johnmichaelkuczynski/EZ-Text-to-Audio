@@ -9,10 +9,19 @@ export interface ApiErrorBody {
   error: string;
 }
 
+export type VoiceGender = typeof VoiceGender[keyof typeof VoiceGender];
+
+
+export const VoiceGender = {
+  female: 'female',
+  male: 'male',
+} as const;
+
 export interface Voice {
   id: string;
   /** Plain display name, e.g. Heart (American, warm) */
   name: string;
+  gender: VoiceGender;
   /** false voices are hidden behind More voices */
   featured: boolean;
   /** GET returns audio/mpeg, or JSON {error} */

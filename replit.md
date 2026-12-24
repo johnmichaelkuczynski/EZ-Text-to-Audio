@@ -40,6 +40,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 ## Gotchas
 
 - torch is pinned below 2.10: 2.16 broke spaCy's `torch.jit.script` import.
+- Voices are English only, shown in Female and Male groups.
 - No sign-in: the user asked for the app to be open to anyone with the link.
 
 ## Pointers
