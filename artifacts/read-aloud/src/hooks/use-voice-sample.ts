@@ -52,6 +52,13 @@ export function useVoiceSample(
   const urlRef = useRef<string | null>(null);
   const callbacks = useRef({ onStart, text, speed });
   callbacks.current = { onStart, text, speed };
+  /** The speed the audio now loaded was made at. */
+  const madeAtRef = useRef(1);
+
+  // Moving the slider changes what is playing right away.
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = speed / madeAtRef.current;
+  }, [speed]);
 
   const halt = useCallback(() => {
     abortRef.current?.abort();
@@ -94,11 +101,13 @@ export function useVoiceSample(
         setError({ voiceName: voice.name, message });
       };
 
-      const { text, speed } = callbacks.current;
+      const { text } = callbacks.current;
       const queue = pieces(text);
 
       /** One piece of the user's text, or the stock sample if there is none. */
-      const load = async (piece: string | undefined): Promise<Blob> => {
+      const load = async (piece: string | undefined) => {
+        // The stock sample is always made at normal speed.
+        const speed = piece === undefined ? 1 : callbacks.current.speed;
         const response =
           piece === undefined
             ? await fetch(voice.sampleUrl, { signal })
@@ -114,15 +123,17 @@ export function useVoiceSample(
         if (!response.ok || isJson) {
           throw new Error(await responseError(response));
         }
-        return response.blob();
+        return { blob: await response.blob(), madeAt: speed };
       };
 
-      const playToEnd = (blob: Blob) =>
+      const playToEnd = ({ blob, madeAt }: { blob: Blob; madeAt: number }) =>
         new Promise<void>((resolve, reject) => {
           if (urlRef.current) URL.revokeObjectURL(urlRef.current);
           const url = URL.createObjectURL(blob);
           urlRef.current = url;
           audio.src = url;
+          madeAtRef.current = madeAt;
+          audio.playbackRate = callbacks.current.speed / madeAt;
           audio.onended = () => resolve();
           audio.onerror = () =>
             reject(new Error(audio.error?.message || 'The browser could not play this audio.'));
@@ -134,14 +145,14 @@ export function useVoiceSample(
       try {
         let next = load(queue[0]);
         for (let i = 0; i < Math.max(queue.length, 1); i++) {
-          const blob = await next;
+          const loaded = await next;
           if (signal.aborted) return;
           // Fetch the following piece while this one plays.
           if (i + 1 < queue.length) {
             next = load(queue[i + 1]);
             next.catch(() => undefined);
           }
-          await playToEnd(blob);
+          await playToEnd(loaded);
           if (signal.aborted) return;
         }
         stop();

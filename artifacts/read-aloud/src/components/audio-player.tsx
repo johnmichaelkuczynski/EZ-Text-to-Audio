@@ -21,6 +21,8 @@ interface AudioPlayerProps {
   description: string;
   audioRef: RefObject<HTMLAudioElement | null>;
   onPlay: () => void;
+  /** Slider speed divided by the speed the MP3 was made at. */
+  rate: number;
 }
 
 export function AudioPlayer({
@@ -28,6 +30,7 @@ export function AudioPlayer({
   description,
   audioRef,
   onPlay,
+  rate,
 }: AudioPlayerProps) {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -40,6 +43,13 @@ export function AudioPlayer({
     setDuration(0);
     setError(null);
   }, [audioUrl]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.defaultPlaybackRate = rate;
+    audio.playbackRate = rate;
+  }, [rate, audioUrl, audioRef]);
 
   // <audio> hides why a load failed, so ask the server directly.
   const explainFailure = async () => {
@@ -92,6 +102,11 @@ export function AudioPlayer({
 
   return (
     <div className="space-y-4" data-testid="panel-audio">
+      {Math.abs(rate - 1) > 0.001 ? (
+        <p className="text-lg font-bold">
+          Playing at your new speed. To save the MP3 at this speed, press Generate again.
+        </p>
+      ) : null}
       <audio
         ref={audioRef}
         src={audioUrl}

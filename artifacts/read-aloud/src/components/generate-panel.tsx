@@ -355,6 +355,7 @@ export function GeneratePanel({
                 description={`${job.voiceName}, ${job.speed}x speed`}
                 audioRef={audioRef}
                 onPlay={onPlay}
+                rate={speed / job.speed}
               />
             ) : (
               <ErrorNotice
