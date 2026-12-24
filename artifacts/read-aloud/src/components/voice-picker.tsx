@@ -160,7 +160,7 @@ function VoiceCard({
       : samplePhase === 'playing'
         ? 'Stop'
         : readsOwnText
-          ? 'Hear my text'
+          ? 'Play my text'
           : 'Play sample';
 
   return (

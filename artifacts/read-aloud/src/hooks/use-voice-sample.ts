@@ -7,16 +7,22 @@ import { errorMessage, responseError } from '@/lib/errors';
 const SILENCE =
   'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 
-const PREVIEW_CHARS = 250;
+const PIECE_CHARS = 300;
 
-/** The opening of the user's text, unaltered, ending on a sentence if possible. */
-function opening(text: string): string {
-  const rest = text.slice(Math.max(0, text.search(/\S/)));
-  if (rest.length <= PREVIEW_CHARS) return rest;
-  const head = rest.slice(0, PREVIEW_CHARS);
-  const sentence = /^[\s\S]*[.!?\u2026]["'\u201d\u2019)\]]*(?=\s)/.exec(head)?.[0];
-  const space = head.lastIndexOf(' ');
-  return sentence ?? (space > 0 ? head.slice(0, space) : head);
+/** The whole text, unaltered, cut at sentence ends into short playable pieces. */
+function pieces(text: string): string[] {
+  const out: string[] = [];
+  let rest = text;
+  while (rest.length > PIECE_CHARS) {
+    const head = rest.slice(0, PIECE_CHARS);
+    const sentence = /^[\s\S]*(?:[.!?\u2026]["'\u201d\u2019)\]]*(?=\s)|\n)/.exec(head)?.[0];
+    const space = head.lastIndexOf(' ');
+    const cut = sentence?.length || (space > 0 ? space : PIECE_CHARS);
+    out.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  out.push(rest);
+  return out.filter((piece) => piece.trim() !== '');
 }
 
 export interface VoiceSample {
@@ -88,37 +94,57 @@ export function useVoiceSample(
         setError({ voiceName: voice.name, message });
       };
 
-      try {
-        const { text, speed } = callbacks.current;
-        const response = text.trim()
-          ? await fetch(voice.sampleUrl.replace(/sample$/, 'preview'), {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ text: opening(text), speed }),
-              signal,
-            })
-          : await fetch(voice.sampleUrl, { signal });
+      const { text, speed } = callbacks.current;
+      const queue = pieces(text);
+
+      /** One piece of the user's text, or the stock sample if there is none. */
+      const load = async (piece: string | undefined): Promise<Blob> => {
+        const response =
+          piece === undefined
+            ? await fetch(voice.sampleUrl, { signal })
+            : await fetch(voice.sampleUrl.replace(/sample$/, 'preview'), {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ text: piece, speed }),
+                signal,
+              });
         const isJson = response.headers
           .get('content-type')
           ?.includes('application/json');
         if (!response.ok || isJson) {
-          const message = await responseError(response);
-          if (signal.aborted) return;
-          fail(message);
-          return;
+          throw new Error(await responseError(response));
         }
-        const blob = await response.blob();
-        if (signal.aborted) return;
+        return response.blob();
+      };
 
-        const url = URL.createObjectURL(blob);
-        urlRef.current = url;
-        audio.src = url;
-        audio.onended = stop;
-        audio.onerror = () =>
-          fail(audio.error?.message || 'The browser could not play this sample.');
-        await audio.play();
-        if (signal.aborted) return;
-        setActive({ id: voice.id, phase: 'playing' });
+      const playToEnd = (blob: Blob) =>
+        new Promise<void>((resolve, reject) => {
+          if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+          const url = URL.createObjectURL(blob);
+          urlRef.current = url;
+          audio.src = url;
+          audio.onended = () => resolve();
+          audio.onerror = () =>
+            reject(new Error(audio.error?.message || 'The browser could not play this audio.'));
+          audio.play().then(() => {
+            if (!signal.aborted) setActive({ id: voice.id, phase: 'playing' });
+          }, reject);
+        });
+
+      try {
+        let next = load(queue[0]);
+        for (let i = 0; i < Math.max(queue.length, 1); i++) {
+          const blob = await next;
+          if (signal.aborted) return;
+          // Fetch the following piece while this one plays.
+          if (i + 1 < queue.length) {
+            next = load(queue[i + 1]);
+            next.catch(() => undefined);
+          }
+          await playToEnd(blob);
+          if (signal.aborted) return;
+        }
+        stop();
       } catch (err) {
         fail(errorMessage(err));
       }

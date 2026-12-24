@@ -14,7 +14,9 @@ import {
 import { AudioPlayer } from '@/components/audio-player';
 import { ErrorNotice } from '@/components/notice';
 import { SoundBars } from '@/components/sound-bars';
+import type { VoiceSample } from '@/hooks/use-voice-sample';
 import { errorMessage } from '@/lib/errors';
+import { cn } from '@/lib/utils';
 
 export interface CurrentJob {
   id: string;
@@ -32,6 +34,9 @@ interface GeneratePanelProps {
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   audioRef: RefObject<HTMLAudioElement | null>;
   onPlay: () => void;
+  voices: Voice[] | undefined;
+  onSelectVoice: (id: string) => void;
+  sample: VoiceSample;
 }
 
 export function GeneratePanel({
@@ -44,6 +49,9 @@ export function GeneratePanel({
   textareaRef,
   audioRef,
   onPlay,
+  voices,
+  onSelectVoice,
+  sample,
 }: GeneratePanelProps) {
   const createJob = useCreateJob();
   const [hint, setHint] = useState<string | null>(null);
@@ -113,6 +121,19 @@ export function GeneratePanel({
     );
   };
 
+  const shortName = (v: Voice) => v.name.replace(/\s*\(.*\)$/, '');
+  const previewing = voice && sample.activeId === voice.id ? sample.phase : null;
+  const preview = () => {
+    if (!voice) return setHint('The voices need to load before you can play.');
+    if (isEmpty) {
+      setHint('Add some text first, then press Play.');
+      textareaRef.current?.focus();
+      return;
+    }
+    setHint(null);
+    sample.toggle(voice);
+  };
+
   return (
     <section
       aria-label="Speed and audio"
@@ -155,6 +176,20 @@ export function GeneratePanel({
             <span>2x faster</span>
           </div>
         </div>
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={preview}
+            aria-busy={previewing === 'loading'}
+            data-testid="button-preview"
+            className="min-h-16 w-full rounded-3xl bg-background px-6 font-display text-3xl font-bold text-primary ring-2 ring-primary ring-inset"
+          >
+            {previewing === 'loading'
+              ? 'Loading (click to stop)'
+              : previewing === 'playing'
+                ? 'Stop'
+                : 'Play'}
+          </button>
         <button
           type="button"
           onClick={generate}
@@ -164,6 +199,54 @@ export function GeneratePanel({
         >
           {working ? 'Generating' : 'Generate'}
         </button>
+        </div>
+      </div>
+
+      {sample.error ? (
+        <div className="mt-4">
+          <ErrorNotice
+            title={`${sample.error.voiceName} could not play your text`}
+            message={sample.error.message}
+            testId="error-preview"
+            onDismiss={sample.clearError}
+          />
+        </div>
+      ) : null}
+
+      <div className="mt-6 space-y-3">
+        <p className="text-lg">
+          Play reads your text aloud. Generate makes the MP3. Pick a voice:
+        </p>
+        {(['female', 'male'] as const).map((gender) => (
+          <div key={gender} role="group" aria-label={`${gender} voices`} className="flex flex-wrap items-center gap-2">
+            <span className="w-20 text-lg font-bold">
+              {gender === 'female' ? 'Female' : 'Male'}
+            </span>
+            {voices
+              ?.filter((v) => v.gender === gender)
+              .map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => {
+                    sample.stop();
+                    onSelectVoice(v.id);
+                  }}
+                  aria-pressed={v.id === voice?.id}
+                  title={v.name}
+                  data-testid={`chip-voice-${v.id}`}
+                  className={cn(
+                    'min-h-10 rounded-xl px-3 font-bold',
+                    v.id === voice?.id
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-background text-primary hover:bg-secondary',
+                  )}
+                >
+                  {shortName(v)}
+                </button>
+              ))}
+          </div>
+        ))}
       </div>
 
       {hint && (isEmpty || !voice) ? (

@@ -99,6 +99,9 @@ export function Home({
           textareaRef={textareaRef}
           audioRef={audioRef}
           onPlay={sample.stop}
+          voices={voices}
+          onSelectVoice={selectVoice}
+          sample={sample}
         />
       </main>
       <VisitorCounter />

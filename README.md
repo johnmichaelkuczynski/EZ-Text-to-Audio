@@ -21,7 +21,7 @@ Designed for **writers, students, researchers, and anyone who would rather liste
 - **Four Ways to Add Text** — Type, copy and paste, drag and drop a file onto the text box, or use the Upload button.
 - **Document Import** — Open `.txt`, `.docx`, or `.pdf` files. The extracted text appears in the box, where you can edit it before generating.
 - **28 English Voices** — American and British voices, grouped under Female and Male.
-- **Hear Your Own Words** — Once there is text in the box, **Hear my text** reads its opening lines in any voice. With an empty box, **Play sample** reads a stock sentence.
+- **Play Before Generating** — The **Play** button beside Generate reads your whole text aloud in the chosen voice and speed. With an empty box, **Play sample** reads a stock sentence.
 - **Adjustable Speed** — Narrate anywhere from 0.5x to 2x.
 - **Long-Form Narration** — Long text is split at sentence boundaries, generated piece by piece with a progress display, and joined into one MP3.
 - **Play and Download** — Listen in the built-in player or download the MP3.
@@ -44,7 +44,7 @@ Emma, Alice, Isabella, Lily, George, Daniel, Fable, and Lewis are British. The r
 ## 🚀 How to Use
 
 1. **Add your text.**
-2. **Pick a voice.** Click **Hear my text** to compare voices.
+2. **Pick a voice.** Click **Play** to hear your text before generating.
 3. **Set the speed** with the slider below the text box.
 4. **Click Generate.**
 5. **Play** the result or click **Download MP3**.
