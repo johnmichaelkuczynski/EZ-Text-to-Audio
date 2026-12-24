@@ -1,6 +1,6 @@
 # Read Aloud
 
-Password-protected one-page text-to-speech app using Kokoro-82M on the server's CPU.
+One-page text-to-speech app using Kokoro-82M on the server's CPU.
 
 ## Run & Operate
 
@@ -40,7 +40,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 ## Gotchas
 
 - torch is pinned below 2.10: 2.16 broke spaCy's `torch.jit.script` import.
-- Secrets: `APP_PASSWORD`, `SESSION_SECRET`.
+- No sign-in: the user asked for the app to be open to anyone with the link.
 
 ## Pointers
 

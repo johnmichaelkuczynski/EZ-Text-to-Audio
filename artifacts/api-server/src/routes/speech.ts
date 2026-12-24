@@ -5,7 +5,6 @@ import path from "node:path";
 import { CreateJobBody, ExtractTextBody } from "@workspace/api-zod";
 import { call, jobDir, sampleDir, send } from "../lib/engine";
 import { voices } from "../lib/voices";
-import { requireAuth } from "../middlewares/auth";
 
 type Job = {
   id: string;
@@ -31,8 +30,7 @@ async function removeOldAudio() {
 }
 
 const router: IRouter = Router();
-router.use(["/voices", "/extract", "/jobs"], requireAuth);
-// No practical text limit; only signed-in requests reach this parser.
+// No practical text limit.
 const bigJson = express.json({ limit: "200mb" });
 
 router.get("/voices", (_req, res) => {

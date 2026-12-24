@@ -9,14 +9,6 @@ export interface ApiErrorBody {
   error: string;
 }
 
-export interface Session {
-  authenticated: boolean;
-}
-
-export interface LoginInput {
-  password: string;
-}
-
 export interface Voice {
   id: string;
   /** Plain display name, e.g. Heart (American, warm) */

@@ -32,7 +32,6 @@ interface GeneratePanelProps {
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   audioRef: RefObject<HTMLAudioElement | null>;
   onPlay: () => void;
-  onUnauthorized: () => void;
 }
 
 export function GeneratePanel({
@@ -45,7 +44,6 @@ export function GeneratePanel({
   textareaRef,
   audioRef,
   onPlay,
-  onUnauthorized,
 }: GeneratePanelProps) {
   const createJob = useCreateJob();
   const [hint, setHint] = useState<string | null>(null);
@@ -274,7 +272,6 @@ export function GeneratePanel({
                 description={`${job.voiceName}, ${job.speed}x speed`}
                 audioRef={audioRef}
                 onPlay={onPlay}
-                onUnauthorized={onUnauthorized}
               />
             ) : (
               <ErrorNotice

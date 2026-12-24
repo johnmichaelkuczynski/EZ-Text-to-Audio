@@ -18,7 +18,6 @@ export interface VoiceSample {
 
 export function useVoiceSample(
   onStart: () => void,
-  onUnauthorized: () => void,
 ): VoiceSample {
   const [active, setActive] = useState<{
     id: string;
@@ -29,8 +28,8 @@ export function useVoiceSample(
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
-  const callbacks = useRef({ onStart, onUnauthorized });
-  callbacks.current = { onStart, onUnauthorized };
+  const callbacks = useRef({ onStart });
+  callbacks.current = { onStart };
 
   const halt = useCallback(() => {
     abortRef.current?.abort();
@@ -82,7 +81,6 @@ export function useVoiceSample(
           const message = await responseError(response);
           if (signal.aborted) return;
           fail(message);
-          if (response.status === 401) callbacks.current.onUnauthorized();
           return;
         }
         const blob = await response.blob();

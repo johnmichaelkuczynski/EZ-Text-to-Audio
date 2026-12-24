@@ -21,7 +21,6 @@ interface AudioPlayerProps {
   description: string;
   audioRef: RefObject<HTMLAudioElement | null>;
   onPlay: () => void;
-  onUnauthorized: () => void;
 }
 
 export function AudioPlayer({
@@ -29,7 +28,6 @@ export function AudioPlayer({
   description,
   audioRef,
   onPlay,
-  onUnauthorized,
 }: AudioPlayerProps) {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -53,7 +51,6 @@ export function AudioPlayer({
       });
       if (!response.ok) {
         setError(await responseError(response));
-        if (response.status === 401) onUnauthorized();
         return;
       }
       await response.body?.cancel();

@@ -17,25 +17,6 @@ export const HealthCheckResponse = zod.object({
 })
 
 
-export const GetSessionResponse = zod.object({
-  "authenticated": zod.boolean()
-})
-
-
-export const LoginBody = zod.object({
-  "password": zod.string()
-})
-
-export const LoginResponse = zod.object({
-  "authenticated": zod.boolean()
-})
-
-
-export const LogoutResponse = zod.object({
-  "authenticated": zod.boolean()
-})
-
-
 export const ListVoicesResponseItem = zod.object({
   "id": zod.string(),
   "name": zod.string().describe('Plain display name, e.g. Heart (American, warm)'),
