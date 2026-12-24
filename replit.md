@@ -1,6 +1,6 @@
 # EZ Text to Audio
 
-One-page text-to-speech app using Kokoro-82M on the server's CPU.
+One-page text-to-speech app (speech engine removed; none connected yet).
 
 ## Run & Operate
 
@@ -22,12 +22,12 @@ One-page text-to-speech app using Kokoro-82M on the server's CPU.
 
 ## Where things live
 
-- UI: `artifacts/read-aloud`; API: `artifacts/api-server`; voice engine: `artifacts/api-server/python/worker.py`; voice list: `artifacts/api-server/src/lib/voices.ts`
+- UI: `artifacts/read-aloud`; API: `artifacts/api-server`; speech stubs: `artifacts/api-server/src/routes/speech.ts`; voice list: `artifacts/api-server/src/lib/voices.ts`
 
 ## Architecture decisions
 
-- Express spawns one long-lived Python worker; samples are served between chunks of long jobs.
-- Jobs and audio are temporary (memory + temp disk), so the app must run as a single instance. The only database use is the public visitor counter.
+- The user removed Kokoro. They require any replacement voice engine to be uncensored.
+- The only database use is the public visitor counter.
 
 ## Product
 
@@ -35,11 +35,10 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 
 ## User preferences
 
-- Bright white and light blue only, no dark mode. No external TTS APIs or LLM calls; send text to the model as entered.
+- Bright white and light blue only, no dark mode. No LLM calls; send text to the model as entered.
 
 ## Gotchas
 
-- torch is pinned below 2.10: 2.16 broke spaCy's `torch.jit.script` import.
 - Voices are English only, shown in Female and Male groups.
 - No sign-in: the user asked for the app to be open to anyone with the link.
 

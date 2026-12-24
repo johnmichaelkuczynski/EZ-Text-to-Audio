@@ -1,7 +1,7 @@
 kind = "web"
 previewPath = "/"
 title = "EZ Text to Audio"
-description = "A one-page text-to-speech app that runs the open-source Kokoro voice model on the server. Users type, paste, drop or upload text, pick a voice and speed, and get an MP3."
+description = "A one-page text-to-speech interface. Users type, paste, drop or upload text and pick a voice and speed. No voice engine is connected yet."
 version = "1.0.0"
 id = "artifacts/read-aloud"
 router = "path"
