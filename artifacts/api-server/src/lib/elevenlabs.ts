@@ -17,9 +17,8 @@ type ApiVoice = {
   preview_url?: string;
 };
 
-// Stock voices shown without pressing "More voices"; the account's own
-// generated or cloned voices are always shown too.
-const FEATURED = ["Sarah", "Bella", "Alice", "Matilda", "George", "Brian", "Roger", "Daniel"];
+// Voices the account added or made show first. ElevenLabs' stock ("premade")
+// voices sit behind "More voices".
 const OWN = new Set(["generated", "cloned"]);
 
 async function request(route: string, init?: { method: string; body: string }) {
@@ -58,7 +57,7 @@ function toVoice(v: ApiVoice): Voice {
     id: v.voice_id,
     name: detail ? `${name} (${detail[0]!.toUpperCase()}${detail.slice(1)})` : name,
     gender: gender === "female" || gender === "male" ? gender : "neutral",
-    featured: own || (v.category === "premade" && FEATURED.includes(name)),
+    featured: v.category !== "premade",
     sampleUrl: `/api/voices/${v.voice_id}/sample`,
     previewUrl: v.preview_url,
   };
@@ -77,12 +76,9 @@ export async function listVoices(): Promise<Voice[]> {
     all.push(...page.voices);
     token = page.has_more ? (page.next_page_token ?? "") : "";
   } while (token);
-  // Featured first, in the order listed above.
-  const order = (v: Voice) => {
-    const i = FEATURED.indexOf(v.name.split(" (")[0]!);
-    return !v.featured ? 100 : i < 0 ? 50 : i;
-  };
-  const voices = all.map(toVoice).sort((a, b) => order(a) - order(b));
+  // Voices the account made itself, then the ones it added, then stock.
+  const order = (v: ApiVoice) => (OWN.has(v.category ?? "") ? 0 : v.category === "premade" ? 2 : 1);
+  const voices = all.sort((a, b) => order(a) - order(b)).map(toVoice);
   cache = { at: Date.now(), voices };
   return voices;
 }
